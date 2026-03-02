@@ -17,12 +17,8 @@ fn busyWork() !void {
     std.mem.doNotOptimizeAway(x);
 }
 
-fn sleepWork() !void {
-    var threaded = std.Io.Threaded.init(testing.allocator);
-    defer threaded.deinit();
-    const io = threaded.io();
-    try io.sleep(.fromMilliseconds(1), .awake);
-    std.mem.doNotOptimizeAway(io);
+fn sleepWork() void {
+    std.Thread.sleep(1_000_000);
 }
 
 test "basic metrics" {

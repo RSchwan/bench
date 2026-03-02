@@ -44,26 +44,4 @@ pub fn build(b: *std.Build) void {
     const fibonacci_run = b.addRunArtifact(fibonacci_exe);
     fibonacci_step.dependOn(&fibonacci_install.step);
     fibonacci_step.dependOn(&fibonacci_run.step);
-
-    ///////////////////////////////////////////////////////////////////////////
-    // zig build repomix - Pack repository using repomix
-
-    var threaded: std.Io.Threaded = .init(b.allocator);
-    defer threaded.deinit();
-    const io = threaded.io();
-    const repomix_step = b.step("repomix", "Pack repository using repomix");
-    const timestamp = std.Io.Clock.Timestamp.now(io, .awake) catch @panic("failed to collect timestamp");
-    const filename = b.fmt("repomix-bench-{d}.xml", .{timestamp.raw});
-    const repomix_cmd = b.addSystemCommand(&.{
-        "npx",
-        "repomix@latest",
-        ".",
-        "--style",
-        "xml",
-        "--ignore",
-        ".github,.vscode,test",
-        "-o",
-        filename,
-    });
-    repomix_step.dependOn(&repomix_cmd.step);
 }

@@ -37,25 +37,24 @@ pub const Event = enum {
 };
 
 pub fn GroupReadOutputType(comptime events: []const Event) type {
-    var field_names: [events.len][]const u8 = undefined;
-    var field_types: [events.len]type = undefined;
-    var field_attrs: [events.len]Type.StructField.Attributes = undefined;
+    var fields: [events.len]std.builtin.Type.StructField = undefined;
     for (events, 0..) |event, index| {
-        field_names[index] = @tagName(event);
-        field_types[index] = u64;
-        field_attrs[index] = .{
-            .@"comptime" = false,
-            .@"align" = @alignOf(u64),
-            .default_value_ptr = null,
+        fields[index] = .{
+            .name = @tagName(event),
+            .type = u64,
+            .default_value = null,
+            .is_comptime = false,
+            .alignment = @alignOf(u64),
         };
     }
-    return @Struct(
-        .auto,
-        null,
-        &field_names,
-        &field_types,
-        &field_attrs,
-    );
+    return @Type(.{
+        .@"struct" = .{
+            .layout = .auto,
+            .fields = &fields,
+            .decls = &.{},
+            .is_tuple = false,
+        },
+    });
 }
 
 /// A type-safe wrapper for the Linux `perf_event_open` system call,
